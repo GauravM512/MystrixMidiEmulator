@@ -10,7 +10,7 @@ object SystemUiMode {
         val window = activity.window
         val controller = WindowInsetsControllerCompat(window, window.decorView)
 
-        WindowCompat.setDecorFitsSystemWindows(window, !enabled)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         if (enabled) {
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -20,3 +20,4 @@ object SystemUiMode {
         }
     }
 }
+

@@ -22,6 +22,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.matrix.midiemulator.R
 import com.matrix.midiemulator.util.AppPreferences
@@ -40,6 +42,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         supportActionBar?.hide()
         setContentView(R.layout.activity_settings)
+        setupWindowInsets()
 
         val immersiveModeSwitch = findViewById<SwitchMaterial>(R.id.immersiveModeSwitch)
         val showConnectionStatusSwitch = findViewById<SwitchMaterial>(R.id.showConnectionStatusSwitch)
@@ -343,6 +346,27 @@ class SettingsActivity : AppCompatActivity() {
         for (note in 100..107) previewGrid.setEdgeSegmentColor(note, 0xFFFF3A3A.toInt())
         for (note in 108..115) previewGrid.setEdgeSegmentColor(note, 0xFFFF3A3A.toInt())
         for (note in 116..123) previewGrid.setEdgeSegmentColor(note, 0xFFFF3A3A.toInt())
+    }
+
+    private fun setupWindowInsets() {
+        val contentLayout = findViewById<android.widget.LinearLayout>(R.id.settingsContentLayout) ?: return
+        val baseStart = contentLayout.paddingStart
+        val baseTop = contentLayout.paddingTop
+        val baseEnd = contentLayout.paddingEnd
+        val baseBottom = contentLayout.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            contentLayout.setPadding(
+                baseStart + insets.left,
+                baseTop + insets.top,
+                baseEnd + insets.right,
+                baseBottom + insets.bottom
+            )
+            windowInsets
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

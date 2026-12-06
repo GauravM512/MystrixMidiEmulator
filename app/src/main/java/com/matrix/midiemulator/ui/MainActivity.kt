@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.matrix.midiemulator.R
 import com.matrix.midiemulator.midi.MatrixMidiDeviceService
 import com.matrix.midiemulator.midi.MidiReceiver
@@ -154,11 +156,63 @@ class MainActivity : AppCompatActivity(), MidiReceiver.MidiLedListener {
         statusText = findViewById(R.id.statusText)
         statusIndicator = findViewById(R.id.statusIndicator)
         settingsButton = findViewById(R.id.settingsButton)
+        setupWindowInsets()
     }
 
     private fun setupSettingsButton() {
         settingsButton.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
+        }
+    }
+
+    private fun setupWindowInsets() {
+        val statusBarView = findViewById<View>(R.id.statusBar) ?: return
+        val touchbarContainerView = findViewById<View>(R.id.touchbarContainer)
+
+        val baseStatusPaddingStart = statusBarView.paddingStart
+        val baseStatusPaddingTop = statusBarView.paddingTop
+        val baseStatusPaddingEnd = statusBarView.paddingEnd
+        val baseStatusPaddingBottom = statusBarView.paddingBottom
+
+        val baseTouchPaddingStart = touchbarContainerView?.paddingStart ?: 0
+        val baseTouchPaddingTop = touchbarContainerView?.paddingTop ?: 0
+        val baseTouchPaddingEnd = touchbarContainerView?.paddingEnd ?: 0
+        val baseTouchPaddingBottom = touchbarContainerView?.paddingBottom ?: 0
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+
+            if (isLandscape) {
+                statusBarView.setPadding(
+                    baseStatusPaddingStart + insets.left,
+                    baseStatusPaddingTop + insets.top,
+                    baseStatusPaddingEnd,
+                    baseStatusPaddingBottom + insets.bottom
+                )
+                touchbarContainerView?.setPadding(
+                    baseTouchPaddingStart,
+                    baseTouchPaddingTop + insets.top,
+                    baseTouchPaddingEnd + insets.right,
+                    baseTouchPaddingBottom + insets.bottom
+                )
+            } else {
+                statusBarView.setPadding(
+                    baseStatusPaddingStart + insets.left,
+                    baseStatusPaddingTop + insets.top,
+                    baseStatusPaddingEnd + insets.right,
+                    baseStatusPaddingBottom
+                )
+                touchbarContainerView?.setPadding(
+                    baseTouchPaddingStart + insets.left,
+                    baseTouchPaddingTop,
+                    baseTouchPaddingEnd + insets.right,
+                    baseTouchPaddingBottom + insets.bottom
+                )
+            }
+            windowInsets
         }
     }
 
